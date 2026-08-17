@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSAP Specimen Catalog</title>
+<meta name="description" content="84 GSAP effects, each with the prompt that builds it. Search the catalog, copy the spec, paste it into Claude Code.">
+<style>
+/* ============================================================
+   GSAP SPECIMEN CATALOG
+   paper + ink + two spot colors, printed like a parts catalog.
+   spot red  = the numbering system (part numbers, categories)
+   spot cyan = anything you can touch (search, copy, live demos)
+   ============================================================ */
+:root{
+  --paper:#dcdfd8;
+  --panel:#d2d6cd;
+  --panel-2:#c8ccc2;
+  --ink:#16190f;
+  --ink-60:rgba(22,25,15,.6);
+  --ink-40:rgba(22,25,15,.4);
+  --rule:rgba(22,25,15,.22);
+  --rule-hard:rgba(22,25,15,.42);
+  --spot:#c8342a;
+  --live:#05687c;
+  --live-soft:rgba(5,104,124,.1);
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:"Helvetica Neue",Helvetica,Inter,system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --gut:clamp(18px,4vw,56px);
+}
+:root:not([data-theme="light"]){
+  @media (prefers-color-scheme:dark){
+    --paper:#13160f;--panel:#1b1f16;--panel-2:#22261c;
+    --ink:#dee1d7;--ink-60:rgba(222,225,215,.6);--ink-40:rgba(222,225,215,.38);
+    --rule:rgba(222,225,215,.2);--rule-hard:rgba(222,225,215,.38);
+    --spot:#f2685a;--live:#5cc7dd;--live-soft:rgba(92,199,221,.13);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#13160f;--panel:#1b1f16;--panel-2:#22261c;
+  --ink:#dee1d7;--ink-60:rgba(222,225,215,.6);--ink-40:rgba(222,225,215,.38);
+  --rule:rgba(222,225,215,.2);--rule-hard:rgba(222,225,215,.38);
+  --spot:#f2685a;--live:#5cc7dd;--live-soft:rgba(92,199,221,.13);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.5;
+  overflow-x:hidden;
+}
+h1,h2,h3,p,figure{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+a{color:var(--live);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--live);outline-offset:3px}
+
+/* ---------- shared type roles ---------- */
+.lab{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-60);
+}
+.num{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--spot)}
+.h2{
+  font-family:var(--disp);font-weight:700;letter-spacing:-.02em;
+  font-size:clamp(26px,3.4vw,42px);line-height:1.04;
+}
+
+/* ---------- frame ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gut)}
+.band{padding-block:clamp(46px,7vw,96px);border-top:1px solid var(--rule)}
+.band-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:30px}
+.band-head .lab{flex:1 1 auto}
+
+/* progress hairline — SCR-15 */
+.prog{
+  position:fixed;top:0;left:0;height:2px;width:100%;transform:scaleX(0);
+  transform-origin:0 50%;background:var(--spot);z-index:60;
+}
+
+/* ---------- masthead ---------- */
+.mast{
+  position:sticky;top:0;z-index:50;background:var(--paper);
+  border-bottom:1px solid var(--rule-hard);
+}
+.mast-in{
+  max-width:1240px;margin:0 auto;padding:11px var(--gut);
+  display:flex;align-items:center;gap:14px;
+}
+.mast-id{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
+.mast-id b{color:var(--spot);font-weight:600}
+.mast-sp{flex:1}
+.toggle{
+  font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  border:1px solid var(--rule-hard);padding:6px 10px;cursor:pointer;color:var(--ink-60);
+  display:inline-flex;align-items:center;gap:7px;
+}
+.toggle:hover{color:var(--ink);border-color:var(--ink)}
+.toggle::before{content:"";width:7px;height:7px;border:1px solid currentColor;flex:0 0 auto}
+.toggle[aria-pressed="true"]{color:var(--live);border-color:var(--live)}
+.toggle[aria-pressed="true"]::before{background:var(--live);border-color:var(--live)}
+
+/* ---------- annotation tags ---------- */
+.tag{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--paper);background:var(--live);padding:2px 5px;white-space:nowrap;
+  display:none;pointer-events:none;align-self:center;
+}
+.annotated .tag{display:inline-block}
+
+/* ---------- hero ---------- */
+.hero{padding-block:clamp(40px,6vw,74px) clamp(40px,6vw,70px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(26px,4vw,56px);align-items:end}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.eyebrow-rule{flex:1;height:1px;background:var(--rule-hard);max-width:120px}
+.hero-h1{
+  font-family:var(--disp);font-weight:700;letter-spacing:-.032em;
+  font-size:clamp(38px,7.4vw,86px);line-height:.98;text-wrap:balance;
+}
+.hero-h1 em{font-style:normal;color:var(--spot)}
+.hero-sub{
+  margin-top:22px;max-width:46ch;font-size:clamp(15px,1.5vw,18px);
+  line-height:1.55;color:var(--ink-60);
+}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  padding:14px 22px;cursor:pointer;border:1px solid var(--ink);text-decoration:none;
+  display:inline-block;will-change:transform;
+}
+.btn-live{background:var(--live);border-color:var(--live);color:var(--paper)}
+.btn-ghost{color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+
+/* hero specimen card */
+.spec-card{
+  position:relative;border:1px solid var(--rule-hard);background:var(--panel);
+  padding:0;display:flex;flex-direction:column;min-height:262px;
+}
+.spec-card-top{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--rule)}
+.spec-card-stage{
+  flex:1;display:grid;place-items:center;padding:26px 18px;text-align:center;
+}
+.spec-card-foot{border-top:1px solid var(--rule);padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+.wave{
+  font-family:var(--disp);font-weight:700;font-size:clamp(24px,3.2vw,40px);
+  letter-spacing:-.02em;cursor:default;line-height:1.05;
+}
+
+/* ---------- index strip ---------- */
+.index-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--rule-hard)}
+.index-cell{
+  border-bottom:1px solid var(--rule);border-right:1px solid var(--rule);
+  padding:16px 14px 18px;display:flex;flex-direction:column;gap:6px;
+}
+.index-cell:last-child{border-right:0}
+.index-n{font-family:var(--disp);font-weight:700;font-size:clamp(30px,4vw,48px);letter-spacing:-.03em;line-height:1}
+.index-k{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-60)}
+
+/* ---------- specimen strip ---------- */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule-hard);border:1px solid var(--rule-hard)}
+.tile{
+  position:relative;background:var(--panel);display:flex;flex-direction:column;
+  min-height:230px;overflow:hidden;
+}
+.tile-top{display:flex;justify-content:space-between;gap:8px;padding:10px 13px;border-bottom:1px solid var(--rule)}
+.tile-stage{flex:1;display:grid;place-items:center;padding:18px;position:relative;overflow:hidden}
+.tile-note{padding:10px 13px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10px;line-height:1.5;color:var(--ink-60)}
+
+/* marquee — SCR-13 */
+.marquee{width:100%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee-track{display:flex;width:max-content;will-change:transform}
+.marquee-track span{
+  font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:-.02em;
+  padding-right:26px;white-space:nowrap;
+}
+.marquee-track span i{font-style:normal;color:var(--spot);font-family:var(--mono);font-size:15px;vertical-align:3px}
+
+/* magnetic — UI-08 */
+.mag{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--ink);padding:14px 20px;cursor:pointer;will-change:transform;
+}
+
+/* cursor tile — CUR-02 */
+.cur-stage{cursor:none}
+.cur-hint{font-family:var(--disp);font-weight:700;font-size:20px;color:var(--ink-40);letter-spacing:-.01em;text-align:center}
+.cur-dot,.cur-ring{position:absolute;top:0;left:0;border-radius:50%;pointer-events:none;opacity:0}
+.cur-dot{width:7px;height:7px;background:var(--live);margin:-3.5px 0 0 -3.5px}
+.cur-ring{width:38px;height:38px;border:1px solid var(--live);margin:-19px 0 0 -19px}
+
+/* clip reveal — SVG-14 */
+.clip-svg{width:100%;max-width:210px;height:auto;display:block}
+.clip-svg .plate{fill:var(--ink)}
+.clip-svg .plate-2{fill:var(--spot)}
+
+/* counter — UI-13 */
+.count-n{font-family:var(--disp);font-weight:700;font-size:clamp(44px,6vw,70px);letter-spacing:-.035em;line-height:1}
+.count-l{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-60);margin-top:6px;text-align:center}
+
+/* ---------- catalog ---------- */
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{
+  position:relative;flex:1 1 260px;display:flex;align-items:center;
+  border:1px solid var(--rule-hard);background:var(--panel);
+}
+.search:focus-within{border-color:var(--live)}
+.search span{font-family:var(--mono);font-size:11px;color:var(--live);padding:0 0 0 12px}
+.search input{
+  flex:1;font-family:var(--mono);font-size:13px;padding:12px;
+  background:none;border:0;color:var(--ink);min-width:0;
+}
+.search input::placeholder{color:var(--ink-40)}
+.search input:focus{outline:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--rule-hard);padding:8px 11px;cursor:pointer;color:var(--ink-60);
+}
+.chip:hover{color:var(--ink);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip b{font-weight:400;opacity:.6;margin-left:5px}
+
+.count-line{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule-hard);border:1px solid var(--rule-hard)}
+.card{
+  background:var(--panel);text-align:left;display:flex;flex-direction:column;
+  min-height:288px;position:relative;
+}
+.card[hidden]{display:none}
+.card-body{padding:13px 15px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card-id{font-family:var(--mono);font-size:11px;letter-spacing:.07em;color:var(--spot)}
+.card-trig{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-40);text-align:right}
+.card-name{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:-.012em;line-height:1.15}
+.card-what{font-size:12.5px;line-height:1.45;color:var(--ink-60);flex:1}
+.card-foot{display:flex;align-items:center;gap:10px;padding-top:9px;border-top:1px solid var(--rule)}
+.card-dep{font-family:var(--mono);font-size:9px;color:var(--ink-40);letter-spacing:.02em;flex:1;line-height:1.35}
+.card-spec{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--live);border:1px solid var(--live);padding:6px 9px;cursor:pointer;flex:0 0 auto;
+}
+.card-spec:hover{background:var(--live);color:var(--paper)}
+.empty{padding:44px 4px;font-family:var(--mono);font-size:12px;color:var(--ink-60);line-height:1.7}
+.empty b{color:var(--ink);font-weight:400}
+
+/* ============================================================
+   PREVIEW STAGES — primitives the 84 demos are drawn from
+   ============================================================ */
+.prev-wrap{position:relative;height:106px;border-bottom:1px solid var(--rule);overflow:hidden;background:var(--paper)}
+.prev{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.prev-hint{
+  position:absolute;right:5px;top:5px;z-index:6;font-family:var(--mono);font-size:8px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--live);background:var(--live-soft);
+  padding:2px 5px;pointer-events:none;
+}
+.prev-replay{
+  position:absolute;left:5px;top:5px;z-index:6;font-family:var(--mono);font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-60);border:1px solid var(--rule-hard);
+  padding:2px 6px;cursor:pointer;opacity:0;transition:opacity .16s ease;background:var(--paper);
+}
+.card:hover .prev-replay,.card:focus-within .prev-replay,.prev-replay:focus-visible{opacity:1}
+.prev-replay:hover{color:var(--live);border-color:var(--live)}
+.p-nocur{cursor:none}
+
+/* mini scroll viewport — the honest way to show a scroll effect */
+.mini{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.mini::-webkit-scrollbar{display:none}
+.mini-in{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+
+/* type primitives */
+.p-copy{font-family:var(--disp);font-weight:700;font-size:17px;line-height:1.14;letter-spacing:-.015em;text-align:center}
+.p-copy-sm{font-size:12px;line-height:1.35;font-weight:500;font-family:var(--body)}
+.p-mono{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase}
+.p-mono-lg{font-family:var(--mono);font-size:15px;letter-spacing:.06em}
+.p-dim{color:var(--ink-40)}
+.tw{font-family:var(--mono);font-size:11px}
+.cur{font-weight:400;color:var(--spot)}
+
+/* glitch */
+.p-glitch{position:relative;font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.02em}
+.p-glitch .g{grid-area:1/1}
+.p-glitch{display:grid}
+.g-r{color:#e0473a}.g-c{color:#2aa9c4}.g-k{color:var(--ink)}
+
+/* layout primitives */
+.p-row{display:flex;gap:8px;align-items:flex-end;justify-content:center}
+.p-stack{display:flex;flex-direction:column;gap:7px;padding:0 14px;width:100%}
+.p-grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px;width:100%}
+.p-para{position:relative;display:grid;place-items:center;padding:0 14px;width:100%;gap:6px}
+.p-para i{display:block}
+.p-pin{position:relative;display:flex;gap:12px;align-items:center;justify-content:center;height:74px;width:calc(100% - 20px);margin:0 auto;border:1px solid var(--rule-hard);background:var(--panel-2);overflow:hidden}
+.p-hrow{display:flex;gap:8px;padding:0 8px}
+.p-bg{display:grid;place-items:center;height:74px;width:calc(100% - 20px);margin:0 auto;background:var(--panel-2)}
+.p-tog{display:grid;place-items:center;height:60px;width:calc(100% - 20px);margin:0 auto;border:1px dashed var(--rule-hard);color:var(--ink-60);transition:none}
+.p-tog.is-on{border-style:solid;border-color:var(--live);color:var(--live);background:var(--live-soft)}
+.p-snap{height:106px;display:grid;place-items:center;font-size:13px;border-bottom:1px solid var(--rule);flex:0 0 auto}
+
+/* marquee */
+.p-marq{width:100%;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.p-marq-t{display:flex;width:max-content}
+.p-marq-t span{font-family:var(--disp);font-weight:700;font-size:15px;padding-right:16px;white-space:nowrap}
+.p-marq-t .r{color:var(--spot)}
+
+/* bars, navs, progress */
+.p-prog{position:absolute;top:0;left:0;height:3px;width:100%;background:var(--spot);transform:scaleX(0);transform-origin:0 50%;z-index:5}
+.p-nav{position:absolute;top:0;left:0;right:0;height:20px;display:grid;place-items:center;background:var(--ink);color:var(--paper);z-index:5}
+.p-pbar{position:absolute;bottom:0;left:0;right:0;height:5px;background:var(--rule);z-index:5}
+.p-pbar i{display:block;height:100%;background:var(--live);transform:scaleX(0);transform-origin:0 50%}
+
+/* cards & buttons */
+.p-card{
+  display:grid;place-items:center;width:74px;height:52px;background:var(--panel-2);
+  border:1px solid var(--rule-hard);font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.p-3d{perspective:520px;display:grid;place-items:center}
+.p-flip{position:relative;width:74px;height:52px;transform-style:preserve-3d;cursor:pointer}
+.p-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;border:1px solid var(--rule-hard)}
+.p-front{background:var(--panel-2)}
+.p-back{background:var(--ink);color:var(--paper);transform:rotateY(180deg)}
+.p-flipwrap{width:100%;height:100%;display:grid;place-items:center;cursor:pointer}
+.p-fcard{display:grid;place-items:center;width:62px;height:40px;background:var(--ink);color:var(--paper);
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.p-fcard.is-big{width:calc(100% - 22px);height:76px}
+.p-fan{position:relative;width:60px;height:56px;display:grid;place-items:center}
+.p-fan .fc{position:absolute;width:40px;height:52px;background:var(--panel-2);border:1px solid var(--rule-hard)}
+.p-fg{display:grid;grid-template-columns:repeat(3,26px);gap:6px;cursor:pointer;justify-content:center}
+.p-fg .fgi{display:block;height:26px}
+.p-btn{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--ink);padding:9px 14px;cursor:pointer;position:relative;overflow:hidden;
+  background:transparent;color:var(--ink);
+}
+.p-btn-sh .sh{position:absolute;top:0;bottom:0;left:0;width:60%;
+  background:linear-gradient(90deg,transparent,rgba(5,104,124,.28),transparent)}
+.p-btn-morph{display:grid;place-items:center;min-width:86px}
+.p-btn-morph .l1,.p-btn-morph .l2{grid-area:1/1}
+.p-acc{width:calc(100% - 28px);border:1px solid var(--rule-hard);background:var(--panel-2)}
+.p-acc-h{display:block;width:100%;text-align:left;padding:8px 10px;cursor:pointer;color:var(--ink)}
+.p-acc-b{overflow:hidden;font-size:11px;line-height:1.45;padding:0 10px 8px;color:var(--ink-60)}
+.p-count{font-family:var(--disp);font-weight:700;font-size:34px;letter-spacing:-.03em}
+.p-skel{display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px)}
+.p-skel .sk{display:block;height:11px;background:var(--ink);opacity:.85}
+.p-wipe-stage{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;overflow:hidden;color:var(--ink-40)}
+.p-wipe{position:absolute;inset:0;background:var(--spot)}
+
+/* svg */
+.p-svg{width:100%;max-width:150px;height:auto;display:block;overflow:visible}
+.p-under{position:relative;font-family:var(--disp);font-weight:700;font-size:16px;padding-bottom:9px}
+.p-under .p-svg{position:absolute;left:0;right:0;bottom:0;max-width:none}
+
+/* cursor followers */
+.p-follow,.p-ring,.p-dot,.p-tdot,.p-label,.p-thumb,.p-spot,.p-skewdot,.p-morph{
+  position:absolute;top:0;left:0;pointer-events:none;z-index:4;
+}
+.p-follow{width:22px;height:22px;border-radius:50%;background:var(--live-soft);border:1px solid var(--live);margin:-11px 0 0 -11px}
+.p-ring{width:30px;height:30px;border-radius:50%;border:1px solid var(--live);margin:-15px 0 0 -15px}
+.p-dot{width:6px;height:6px;border-radius:50%;background:var(--live);margin:-3px 0 0 -3px}
+.p-tdot{width:8px;height:8px;border-radius:50%;background:var(--live);margin:-4px 0 0 -4px}
+.p-label{padding:3px 6px;background:var(--live);color:var(--paper);margin:-9px 0 0 -18px;font-size:8px}
+.p-thumb{width:44px;height:32px;background:var(--spot);margin:-16px 0 0 -22px}
+.p-spot{width:66px;height:66px;border-radius:50%;margin:-33px 0 0 -33px;
+  background:radial-gradient(circle,rgba(5,104,124,.32),transparent 70%)}
+.p-spot-txt{color:var(--ink-40)}
+.p-skewdot{width:16px;height:16px;border-radius:50%;background:var(--spot);margin:-8px 0 0 -8px}
+.p-morph{width:12px;height:12px;border-radius:50%;background:var(--live);margin:-6px 0 0 -6px}
+.p-plate{display:grid;place-items:center;width:calc(100% - 26px);height:60px;background:var(--panel-2);
+  border:1px solid var(--rule-hard);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.p-plate-full{height:78px}
+
+/* utils demos */
+.p-map{display:flex;flex-direction:column;gap:9px;align-items:center}
+.p-map .mv{color:var(--live)}
+.p-lerp{display:grid;place-items:center;height:70px;width:calc(100% - 20px);margin:0 auto;color:var(--paper)}
+.p-rand{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.p-dist{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.p-dist i{display:block;width:9px;height:9px;background:var(--ink)}
+.p-wrap{position:absolute;inset:0;overflow:hidden}
+.p-gridbg{position:relative;width:calc(100% - 20px);height:82px;
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:24px 24px;border:1px solid var(--rule-hard)}
+.p-plain{background-image:none}
+.p-carou{width:100%;overflow:hidden}
+.p-carou-t{display:flex;gap:8px;padding-left:10px;cursor:grab;width:max-content}
+.p-obs{display:grid;place-items:center;width:calc(100% - 20px);height:70px;border:1px dashed var(--rule-hard);
+  color:var(--live);touch-action:none}
+.p-burst{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;overflow:hidden}
+.p-bit{position:absolute;width:6px;height:6px;pointer-events:none}
+.p-drop{position:absolute;inset:0;overflow:hidden}
+.p-float{position:absolute;inset:0}
+.p-float i{position:absolute;display:block;border-radius:50%}
+.p-none{font-family:var(--mono);font-size:9px;color:var(--ink-40);letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------- spec sheet dialog ---------- */
+dialog{
+  border:1px solid var(--rule-hard);background:var(--paper);color:var(--ink);
+  padding:0;width:min(720px,calc(100vw - 28px));max-height:88vh;
+}
+dialog::backdrop{background:rgba(22,25,15,.55)}
+.sheet-top{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+  padding:16px 18px;border-bottom:1px solid var(--rule-hard);position:sticky;top:0;background:var(--paper);
+}
+.sheet-h{font-family:var(--disp);font-weight:700;font-size:23px;letter-spacing:-.02em;line-height:1.1;margin-top:5px}
+.sheet-x{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink-60);padding:4px}
+.sheet-x:hover{color:var(--spot)}
+.sheet-body{padding:18px;overflow-y:auto}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:18px}
+.meta-c{background:var(--panel);padding:10px 12px}
+.meta-wide{grid-column:1/-1}
+.meta-k{font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-40);margin-bottom:4px}
+.meta-v{font-size:13px;line-height:1.45}
+.meta-v code{font-family:var(--mono);font-size:12px}
+.sheet-lab{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.sheet-lab .lab{flex:1}
+.copy{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--live);color:var(--live);padding:7px 12px;cursor:pointer;
+}
+.copy:hover{background:var(--live);color:var(--paper)}
+.copy[data-done="1"]{background:var(--live);color:var(--paper)}
+pre{
+  margin:0;font-family:var(--mono);font-size:12px;line-height:1.62;
+  white-space:pre-wrap;word-break:break-word;background:var(--panel);
+  border:1px solid var(--rule);padding:14px;max-height:none;
+}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--rule-hard);padding:22px 0 30px}
+.foot-in{display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+.foot-in .lab{flex:1 1 auto}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .hero-grid{grid-template-columns:1fr}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .index-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .index-cell:nth-child(3){border-right:0}
+}
+@media (max-width:620px){
+  .strip,.grid{grid-template-columns:1fr}
+  .index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .index-cell:nth-child(3){border-right:1px solid var(--rule)}
+  .index-cell:nth-child(even){border-right:0}
+  .meta{grid-template-columns:1fr}
+  .mast-id small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<div class="prog" id="prog" aria-hidden="true"></div>
+
+<header class="mast">
+  <div class="mast-in">
+    <span class="mast-id">GSAP <b>Specimen</b> Catalog <small>· 84 parts</small></span>
+    <span class="tag">SCR-15 progress hairline</span>
+    <span class="mast-sp"></span>
+    <button class="toggle" id="annot" aria-pressed="false">Show effect IDs</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="lab">Parts catalog</span><span class="tag">T-04 masked line reveal</span><span class="eyebrow-rule"></span><span class="num">REV 2026.08</span>
+        </div>
+        <h1 class="hero-h1" id="heroH1">Every motion you ship, <em>already specified.</em></h1>
+        <p class="hero-sub">Eighty-four GSAP effects, each with the prompt that builds it — plugin, trigger, easing, stagger, cleanup. Find the part, copy the spec, hand it to Claude Code.</p>
+        <div class="hero-cta">
+          <a class="btn btn-live" href="#catalog" id="ctaBrowse">Browse the catalog</a>
+        </div>
+      </div>
+
+      <!-- live specimen: T-12 -->
+      <figure class="spec-card">
+        <div class="spec-card-top">
+          <span class="num">T-12</span>
+          <span class="lab">Specimen</span>
+        </div>
+        <div class="spec-card-stage">
+          <div class="wave" id="wave">Hover this line</div>
+        </div>
+        <figcaption class="spec-card-foot">
+          <span class="lab">Character wave hover</span>
+          <span class="tag">T-12 live</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ INDEX ============ -->
+  <section class="wrap band">
+    <div class="band-head">
+      <span class="lab">Index by category</span>
+      <span class="tag">UI-13 odometer ×6</span>
+      <span class="num">6 SERIES</span>
+    </div>
+    <div class="index-grid" id="indexGrid"></div>
+  </section>
+
+  <!-- ============ SPECIMEN STRIP ============ -->
+  <section class="wrap band">
+    <div class="band-head">
+      <h2 class="h2">Six running live.</h2>
+      <span class="tag">SCR-01 fade up on enter</span>
+      <span class="lab" style="text-align:right">Each tile is the real effect,<br>not a recording</span>
+    </div>
+    <div class="strip">
+
+      <figure class="tile">
+        <div class="tile-top"><span class="num">SCR-13</span><span class="lab">Auto</span></div>
+        <div class="tile-stage"><div class="marquee"><div class="marquee-track" id="marquee"></div></div></div>
+        <figcaption class="tile-note">Infinite marquee — core GSAP, no ScrollTrigger. Seamless <code>xPercent</code> wrap.</figcaption>
+      </figure>
+
+      <figure class="tile">
+        <div class="tile-top"><span class="num">UI-08</span><span class="lab">Mousemove</span></div>
+        <div class="tile-stage"><button class="mag" id="mag">Pull me</button></div>
+        <figcaption class="tile-note">Magnetic button — follows the cursor inside its bounds, elastic snap back on leave.</figcaption>
+      </figure>
+
+      <figure class="tile">
+        <div class="tile-top"><span class="num">CUR-02</span><span class="lab">Desktop</span></div>
+        <div class="tile-stage cur-stage" id="curStage">
+          <p class="cur-hint" id="curHint">Move inside this tile</p>
+          <div class="cur-ring" id="curRing"></div><div class="cur-dot" id="curDot"></div>
+        </div>
+        <figcaption class="tile-note">Dot + ring cursor — <code>quickTo</code> at two speeds. Scoped to this tile; disabled on touch.</figcaption>
+      </figure>
+
+      <figure class="tile">
+        <div class="tile-top"><span class="num">SVG-14</span><span class="lab">Scroll</span></div>
+        <div class="tile-stage">
+          <svg class="clip-svg" id="clipSvg" viewBox="0 0 210 96" role="img" aria-label="Bars revealing behind a moving clip path">
+            <defs><clipPath id="cp"><rect id="cpRect" x="0" y="0" width="0" height="96"></rect></clipPath></defs>
+            <g clip-path="url(#cp)">
+              <rect class="plate"   x="0"   y="16" width="42" height="64"></rect>
+              <rect class="plate-2" x="52"  y="30" width="42" height="50"></rect>
+              <rect class="plate"   x="104" y="6"  width="42" height="74"></rect>
+              <rect class="plate-2" x="156" y="40" width="42" height="40"></rect>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="tile-note">SVG clip-path reveal — core GSAP tweening the clip rect width. No plugin needed.</figcaption>
+      </figure>
+
+      <figure class="tile">
+        <div class="tile-top"><span class="num">UI-13</span><span class="lab">Scroll</span></div>
+        <div class="tile-stage" style="flex-direction:column">
+          <div class="count-n" id="odo">0</div>
+          <div class="count-l">Specimens on file</div>
+        </div>
+        <figcaption class="tile-note">Counter odometer — one tween with <code>snap</code>, fired once on enter.</figcaption>
+      </figure>
+
+      <figure class="tile">
+        <div class="tile-top"><span class="num">T-04</span><span class="lab">Scroll</span></div>
+        <div class="tile-stage">
+          <p class="cur-hint" id="maskLines" style="color:var(--ink);text-align:left;font-size:19px;line-height:1.25">Lines wipe up<br>behind a mask,<br>never outside it.</p>
+        </div>
+        <figcaption class="tile-note">Masked line reveal — SplitText <code>mask:"lines"</code>. Also runs on the headline above.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ============ CATALOG ============ -->
+  <section class="wrap band" id="catalog">
+    <div class="band-head">
+      <h2 class="h2">The catalog.</h2>
+      <span class="tag">SCR-03 batch stagger reveal</span>
+      <span class="lab">Click a part for its full spec — or press <b style="color:var(--live)">/</b> to search</span>
+    </div>
+
+    <div class="tools">
+      <label class="search">
+        <span>/</span>
+        <input id="q" type="search" placeholder="Search name, part number, plugin, trigger…" autocomplete="off" aria-label="Search the catalog">
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    </div>
+
+    <p class="count-line" id="countLine"></p>
+    <p class="empty" id="empty" hidden>No part matches <b id="emptyQ"></b>.
+      <br>Try a plugin name (<b>SplitText</b>, <b>Flip</b>, <b>MorphSVG</b>), a trigger (<b>hover</b>, <b>scroll</b>, <b>drag</b>), or a part number (<b>T-12</b>).</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="lab">GSAP Specimen Catalog · 84 parts · 6 series</span>
+    <span class="lab">Ten of the 84 run live on this page — hit <b style="color:var(--live)">Show effect IDs</b></span>
+  </div>
+</footer>
+
+<dialog id="sheet" aria-labelledby="sheetH">
+  <div class="sheet-top">
+    <div>
+      <span class="num" id="sheetId">—</span>
+      <h3 class="sheet-h" id="sheetH">—</h3>
+    </div>
+    <button class="sheet-x" id="sheetX" aria-label="Close spec sheet">Close ✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="meta" id="sheetMeta"></div>
+    <div class="sheet-lab">
+      <span class="lab">Prompt — paste into Claude Code</span>
+      <button class="copy" id="copyBtn">Copy prompt</button>
+    </div>
+    <pre id="sheetPrompt">—</pre>
+  </div>
+</dialog>
+
+<script type="application/json" id="catalogData">/*__CATALOG__*/</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Physics2DPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+
+<script>/*__PREVIEWS__*/</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- data ---------- */
+  var DATA = [];
+  try { DATA = JSON.parse(document.getElementById('catalogData').textContent); }
+  catch(e){ console.error('catalog parse failed', e); }
+
+  var SERIES = [
+    {key:'Text',            code:'T'},
+    {key:'Scroll',          code:'SCR'},
+    {key:'UI',              code:'UI'},
+    {key:'SVG',             code:'SVG'},
+    {key:'Cursor',          code:'CUR'},
+    {key:'Advanced & Utils',code:'ADV'}
+  ];
+  var el = function(id){ return document.getElementById(id); };
+  var esc = function(s){
+    return String(s||'').replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+
+  /* ---------- capability detection (before first render) ---------- */
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine    = window.matchMedia('(pointer: fine)').matches;
+  var hasST   = !!(window.gsap && window.ScrollTrigger);
+  var hasSplit= !!(window.gsap && window.SplitText);
+
+  /* ================= CATALOG UI (works without GSAP) ================= */
+  var state = { q:'', cat:'all' };
+
+  /* index strip */
+  (function buildIndex(){
+    var g = el('indexGrid'); if(!g) return;
+    g.innerHTML = SERIES.map(function(s){
+      var n = DATA.filter(function(e){ return e.category === s.key; }).length;
+      return '<div class="index-cell">'
+        + '<span class="num">' + esc(s.code) + '-</span>'
+        + '<span class="index-n" data-count="' + n + '">' + n + '</span>'
+        + '<span class="index-k">' + esc(s.key) + '</span></div>';
+    }).join('');
+  })();
+
+  /* chips */
+  (function buildChips(){
+    var c = el('chips'); if(!c) return;
+    var all = '<button class="chip" data-cat="all" aria-pressed="true">All<b>' + DATA.length + '</b></button>';
+    c.innerHTML = all + SERIES.map(function(s){
+      var n = DATA.filter(function(e){ return e.category === s.key; }).length;
+      return '<button class="chip" data-cat="' + esc(s.key) + '" aria-pressed="false">' + esc(s.key) + '<b>' + n + '</b></button>';
+    }).join('');
+    c.addEventListener('click', function(ev){
+      var b = ev.target.closest('.chip'); if(!b) return;
+      state.cat = b.dataset.cat;
+      Array.prototype.forEach.call(c.querySelectorAll('.chip'), function(x){
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      stopReveal();
+      applyFilter();
+    });
+  })();
+
+  function matches(e){
+    if(state.cat !== 'all' && e.category !== state.cat) return false;
+    if(!state.q) return true;
+    var hay = (e.id+' '+e.name+' '+e.what+' '+e.bestFor+' '+e.plugin+' '+e.trigger+' '+e.category).toLowerCase();
+    return state.q.split(/\s+/).every(function(t){ return hay.indexOf(t) > -1; });
+  }
+
+  /* cards are built ONCE — filtering hides them, so previews survive */
+  var REG = window.GSAP_PREVIEWS || {};
+  var cardNodes = [];
+
+  function buildCards(){
+    var grid = el('grid');
+    grid.innerHTML = DATA.map(function(e){
+      var def = REG[e.id];
+      var hint = def ? def.mode : 'static';
+      return '<article class="card" data-id="' + esc(e.id) + '">'
+        + '<div class="prev-wrap">'
+        +   '<div class="prev" data-prev="' + esc(e.id) + '"></div>'
+        +   '<span class="prev-hint">' + esc(hint) + '</span>'
+        +   (def && def.mode === 'replay' ? '<button class="prev-replay" data-replay aria-label="Replay ' + esc(e.name) + '">↻ replay</button>' : '')
+        + '</div>'
+        + '<div class="card-body">'
+        +   '<div class="card-top"><span class="card-id">' + esc(e.id) + '</span>'
+        +     '<span class="card-trig">' + esc(e.trigger) + '</span></div>'
+        +   '<h3 class="card-name">' + esc(e.name) + '</h3>'
+        +   '<p class="card-what">' + esc(e.what) + '</p>'
+        +   '<div class="card-foot"><span class="card-dep">' + esc(e.plugin) + '</span>'
+        +     '<button class="card-spec" data-open>Spec + prompt →</button></div>'
+        + '</div></article>';
+    }).join('');
+    cardNodes = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+  }
+
+  function applyFilter(){
+    var shown = 0;
+    DATA.forEach(function(e, i){
+      var ok = matches(e);
+      cardNodes[i].hidden = !ok;
+      if(ok) shown++;
+    });
+    el('countLine').textContent = shown === DATA.length
+      ? 'Showing all ' + DATA.length + ' parts'
+      : 'Showing ' + shown + ' of ' + DATA.length + ' parts';
+    el('empty').hidden = shown > 0;
+    el('emptyQ').textContent = state.q;
+    if(window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+
+  el('q').addEventListener('input', function(ev){
+    state.q = ev.target.value.trim().toLowerCase();
+    stopReveal();
+    applyFilter();
+  });
+
+  /* ---------- spec sheet ---------- */
+  var sheet = el('sheet'), current = null;
+
+  el('grid').addEventListener('click', function(ev){
+    var spec = ev.target.closest('[data-open]');
+    if(spec){ open(spec.closest('.card').dataset.id); return; }
+    var rp = ev.target.closest('[data-replay]');
+    if(rp) replayPreview(rp.closest('.card').querySelector('.prev'));
+  });
+
+  function open(id){
+    var e = DATA.filter(function(x){ return x.id === id; })[0];
+    if(!e) return;
+    current = e;
+    el('sheetId').textContent = e.id;
+    el('sheetH').textContent = e.name;
+    el('sheetPrompt').textContent = e.prompt;
+    var cb = el('copyBtn'); cb.textContent = 'Copy prompt'; cb.removeAttribute('data-done');
+
+    var cells = [
+      ['Series', e.category],
+      ['Trigger', e.trigger],
+      ['Requires', e.plugin],
+      ['Best for', e.bestFor]
+    ];
+    if(e.url) cells.push(['Reference', '<a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(e.url.replace(/^https?:\/\//,'').slice(0,42)) + '…</a>']);
+    el('sheetMeta').innerHTML = cells.map(function(c){
+      var wide = (c[0] === 'Reference' || c[0] === 'Best for') ? ' meta-wide' : '';
+      return '<div class="meta-c' + wide + '"><div class="meta-k">' + esc(c[0]) + '</div><div class="meta-v">'
+        + (c[0] === 'Reference' ? c[1] : esc(c[1])) + '</div></div>';
+    }).join('');
+
+    if(typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open','');
+    try { history.replaceState(null, '', '#' + e.id); } catch(err){}
+    if(window.gsap && !reduced){
+      gsap.fromTo(sheet, {y:14, autoAlpha:0}, {y:0, autoAlpha:1, duration:.28, ease:'power2.out', clearProps:'transform'});
+    }
+  }
+  el('sheetX').addEventListener('click', function(){ sheet.close(); });
+  sheet.addEventListener('click', function(ev){ if(ev.target === sheet) sheet.close(); });
+  sheet.addEventListener('close', function(){
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(err){}
+  });
+
+  /* deep link: index.html#T-12 opens that part's spec sheet */
+  (function deepLink(){
+    var h = (location.hash || '').replace('#','').toUpperCase();
+    if(h && DATA.some(function(e){ return e.id === h; })) open(h);
+  })();
+
+  /* "/" jumps to search, the way the catalog is meant to be used */
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== '/' || ev.metaKey || ev.ctrlKey) return;
+    var t = ev.target.tagName;
+    if(t === 'INPUT' || t === 'TEXTAREA' || sheet.open) return;
+    ev.preventDefault(); el('q').focus();
+  });
+
+  el('copyBtn').addEventListener('click', function(){
+    if(!current) return;
+    var btn = this, text = current.prompt;
+    var done = function(){
+      btn.textContent = 'Copied ' + current.id;
+      btn.setAttribute('data-done','1');
+      setTimeout(function(){ btn.textContent = 'Copy prompt'; btn.removeAttribute('data-done'); }, 1800);
+    };
+    var fallback = function(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:-1000px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ btn.textContent = 'Press ⌘C'; }
+      document.body.removeChild(ta);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+
+  buildCards();
+  applyFilter();
+
+  /* ================= PREVIEW HARNESS ================= */
+  var record = new WeakMap();   /* stage -> {ctx, tl, factory, mode} */
+
+  function buildPreview(stage){
+    var def = REG[stage.dataset.prev];
+    if(!def || !window.gsap){
+      stage.innerHTML = '<span class="p-none">no preview</span>';
+      record.set(stage, {});
+      return null;
+    }
+    var rec = {mode:def.mode, tl:null, factory:null, cleanups:[]};
+    rec.ctx = gsap.context(function(){
+      try {
+        def.build(stage, {
+          tl: function(factory){ rec.factory = factory; rec.tl = factory(); },
+          add: function(fn){ rec.cleanups.push(fn); }
+        });
+      } catch(err){
+        console.warn('preview ' + stage.dataset.prev + ' failed:', err);
+        stage.innerHTML = '<span class="p-none">preview error</span>';
+      }
+    }, stage);
+    /* reduced motion: hold the informative frame instead of animating */
+    if(reduced && rec.tl){ rec.tl.progress(rec.mode === 'auto' ? .35 : 1).pause(); }
+    record.set(stage, rec);
+    return rec;
+  }
+
+  function replayPreview(stage){
+    var rec = record.get(stage);
+    if(!rec || !rec.factory) return;
+    if(rec.tl) rec.tl.kill();
+    rec.ctx.add(function(){ rec.tl = rec.factory(); });
+  }
+
+  function initPreviews(){
+    var stages = Array.prototype.slice.call(document.querySelectorAll('.prev'));
+    if(!('IntersectionObserver' in window)){ stages.forEach(buildPreview); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var stage = en.target, rec = record.get(stage);
+        if(en.isIntersecting){
+          if(!rec) rec = buildPreview(stage);
+          if(rec && rec.tl && rec.tl.paused() && !reduced) rec.tl.play();
+        } else if(rec && rec.tl && rec.mode === 'auto'){
+          rec.tl.pause();               /* looping demos idle when offscreen */
+        }
+      });
+    }, {rootMargin:'220px 0px'});
+    stages.forEach(function(st){ io.observe(st); });
+  }
+
+  /* ================= MOTION ================= */
+  if(!window.gsap){ console.warn('GSAP failed to load — catalog still works.'); return; }
+
+  /* register whatever the CDN actually delivered — every preview feature-detects */
+  ['ScrollTrigger','SplitText','ScrambleTextPlugin','TextPlugin','DrawSVGPlugin','MorphSVGPlugin',
+   'MotionPathPlugin','Physics2DPlugin','Draggable','InertiaPlugin','Flip','CustomEase','Observer']
+    .forEach(function(n){ if(window[n]) gsap.registerPlugin(window[n]); });
+
+  initPreviews();
+
+  /* annotation toggle */
+  el('annot').addEventListener('click', function(){
+    var on = this.getAttribute('aria-pressed') === 'true';
+    this.setAttribute('aria-pressed', String(!on));
+    this.textContent = on ? 'Show effect IDs' : 'Hide effect IDs';
+    document.body.classList.toggle('annotated', !on);
+  });
+
+  /* --- SCR-15 scroll progress --- */
+  if(hasST){
+    gsap.to('#prog', {
+      scaleX:1, ease:'none',
+      scrollTrigger:{ start:0, end:function(){ return document.documentElement.scrollHeight - window.innerHeight; }, scrub:.3 }
+    });
+  }
+
+  /* --- SCR-03 batch stagger for cards (first impression only) --- */
+  var cardsBatch = null;
+  function revealCards(){
+    if(!hasST || reduced) return;
+    gsap.set(cardNodes, {autoAlpha:0, y:16});
+    cardsBatch = ScrollTrigger.batch(cardNodes, {
+      interval:.08, batchMax:9, start:'top 96%',
+      onEnter: function(b){ gsap.to(b, {autoAlpha:1, y:0, duration:.5, stagger:.05, ease:'power2.out', overwrite:true}); }
+    });
+    ScrollTrigger.refresh();
+  }
+
+  /* once the user searches or filters, cards appear instantly — a reveal
+     animation on a result set the user is actively narrowing just reads as lag */
+  function stopReveal(){
+    if(!window.gsap || !cardNodes.length) return;
+    if(cardsBatch){ cardsBatch.forEach(function(st){ st.kill(); }); cardsBatch = null; }
+    gsap.set(cardNodes, {clearProps:'visibility,opacity,transform'});
+  }
+
+  /* everything motion-y lives inside matchMedia so reduced-motion is a real branch */
+  gsap.matchMedia().add({ motion:'(prefers-reduced-motion: no-preference)', touch:'(pointer: coarse)' }, function(ctx){
+    var m = ctx.conditions.motion;
+
+    if(!m){
+      gsap.set(['#heroH1','#maskLines','.card'], {autoAlpha:1, y:0, clearProps:'all'});
+      el('odo').textContent = DATA.length;
+      gsap.set('#cpRect', {attr:{width:210}});
+      return;
+    }
+
+    /* --- T-04 masked line reveal: headline + tile --- */
+    var splits = [];
+    if(hasSplit){
+      ['#heroH1','#maskLines'].forEach(function(sel, i){
+        var node = document.querySelector(sel); if(!node) return;
+        var s = SplitText.create(node, {type:'lines', mask:'lines', linesClass:'ln'});
+        splits.push(s);
+        var vars = {yPercent:0, duration:.9, stagger:.11, ease:'power3.out'};
+        gsap.set(s.lines, {yPercent:110});
+        if(i === 0){ gsap.to(s.lines, Object.assign({delay:.15}, vars)); }
+        else if(hasST){
+          gsap.to(s.lines, Object.assign({scrollTrigger:{trigger:node, start:'top 88%', once:true}}, vars));
+        } else gsap.to(s.lines, vars);
+      });
+    }
+
+    /* --- T-12 character wave hover --- */
+    if(hasSplit){
+      var wave = el('wave');
+      var ws = SplitText.create(wave, {type:'chars'});
+      var tl = null;
+      wave.addEventListener('mouseenter', function(){
+        if(tl) tl.kill();
+        tl = gsap.timeline()
+          .to(ws.chars, {y:-6, duration:.25, stagger:.025, ease:'power2.out'})
+          .to(ws.chars, {y:0,  duration:.25, stagger:.025, ease:'power2.in'});
+      });
+      splits.push(ws);
+    }
+
+    /* --- SCR-13 infinite marquee --- */
+    var track = el('marquee');
+    if(track){
+      var parts = ['Stagger','Ease','Scrub','Pin','Morph','Wrap','Snap','Repel'];
+      var unit = parts.map(function(p,i){ return '<span>' + p + ' <i>0' + (i+1) + '</i></span>'; }).join('');
+      track.innerHTML = unit + unit;
+      gsap.to(track, {xPercent:-50, duration:16, ease:'none', repeat:-1});
+    }
+
+    /* --- UI-08 magnetic button --- */
+    var mag = el('mag');
+    if(mag && ctx.conditions.touch !== true){
+      var mx = gsap.quickTo(mag, 'x', {duration:.4, ease:'power3'});
+      var my = gsap.quickTo(mag, 'y', {duration:.4, ease:'power3'});
+      mag.addEventListener('mousemove', function(ev){
+        var r = mag.getBoundingClientRect();
+        mx((ev.clientX - (r.left + r.width/2)) * .4);
+        my((ev.clientY - (r.top + r.height/2)) * .5);
+      });
+      mag.addEventListener('mouseleave', function(){
+        gsap.to(mag, {x:0, y:0, duration:1, ease:'elastic.out(1,.32)'});
+      });
+    }
+
+    /* --- CUR-02 dot + ring, scoped to its tile --- */
+    var stage = el('curStage');
+    if(stage && fine){
+      var dot = el('curDot'), ring = el('curRing');
+      var dx = gsap.quickTo(dot,'x',{duration:.12,ease:'power3'}), dy = gsap.quickTo(dot,'y',{duration:.12,ease:'power3'});
+      var rx = gsap.quickTo(ring,'x',{duration:.45,ease:'power3'}), ry = gsap.quickTo(ring,'y',{duration:.45,ease:'power3'});
+      stage.addEventListener('mousemove', function(ev){
+        var r = stage.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+        dx(x); dy(y); rx(x); ry(y);
+      });
+      stage.addEventListener('mouseenter', function(){
+        gsap.to([dot,ring], {autoAlpha:1, duration:.25});
+        gsap.to(el('curHint'), {autoAlpha:.25, duration:.25});
+      });
+      stage.addEventListener('mouseleave', function(){
+        gsap.to([dot,ring], {autoAlpha:0, duration:.25});
+        gsap.to(el('curHint'), {autoAlpha:1, duration:.25});
+      });
+    } else if(stage){
+      el('curHint').textContent = 'Desktop only — needs a fine pointer';
+      stage.style.cursor = 'default';
+    }
+
+    /* --- SVG-14 clip-path reveal --- */
+    var cp = el('cpRect');
+    if(cp && hasST){
+      gsap.to(cp, {
+        attr:{width:210}, duration:1.1, ease:'power2.inOut',
+        scrollTrigger:{trigger:'#clipSvg', start:'top 88%', once:true}
+      });
+    } else if(cp){ gsap.to(cp, {attr:{width:210}, duration:1.1, ease:'power2.inOut'}); }
+
+    /* --- UI-13 counter odometer (+ index strip counts) --- */
+    function odometer(node, to, trigVars){
+      var o = {v:0};
+      gsap.to(o, Object.assign({
+        v:to, duration:1.4, ease:'power2.out', snap:{v:1},
+        onUpdate:function(){ node.textContent = Math.round(o.v); }
+      }, trigVars || {}));
+    }
+    var odo = el('odo');
+    if(odo) odometer(odo, DATA.length, hasST ? {scrollTrigger:{trigger:odo, start:'top 90%', once:true}} : null);
+
+    Array.prototype.forEach.call(document.querySelectorAll('.index-n'), function(n){
+      var to = parseInt(n.dataset.count, 10);
+      n.textContent = '0';
+      odometer(n, to, hasST ? {scrollTrigger:{trigger:n, start:'top 94%', once:true}, duration:1.1} : null);
+    });
+
+    /* --- SCR-01 fade up for section headings --- */
+    if(hasST){
+      gsap.utils.toArray('.band-head, .strip, .tools').forEach(function(node){
+        gsap.from(node, {
+          y:22, autoAlpha:0, duration:.7, ease:'power2.out',
+          scrollTrigger:{trigger:node, start:'top 92%', once:true}
+        });
+      });
+    }
+
+    revealCards();
+
+    return function(){
+      splits.forEach(function(s){ if(s && s.revert) s.revert(); });
+    };
+  });
+
+})();
+</script>
+</body>
+</html>

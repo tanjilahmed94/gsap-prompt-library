@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# raw Notion export — catalog.json holds the parsed content
+GSAP Prompt Library HTML/
+*.csv
+
+# scratch
+_*.html
